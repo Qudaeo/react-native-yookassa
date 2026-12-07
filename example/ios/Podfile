@@ -1,6 +1,9 @@
 source 'https://github.com/CocoaPods/Specs.git'
 source 'https://git.yoomoney.ru/scm/sdk/cocoa-pod-specs.git'
 
+# Prebuilt React Core in 0.89.0-rc.5 lacks RCTArrayBuffer.h (new in 0.89) — build core from source
+ENV['RCT_USE_PREBUILT_RNCORE'] = '0'
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -26,7 +29,7 @@ target 'YookassaExample' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  pod 'YooKassaPayments', '11.0.1'
+  pod 'YooKassaPayments', '12.0.2'
 
   post_install do |installer|
     react_native_post_install(

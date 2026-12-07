@@ -10,22 +10,23 @@
     "build:ios": "react-native build-ios --scheme YookassaExample --mode Debug --extra-params \"-sdk iphonesimulator CC=clang CPLUSPLUS=clang++ LD=clang LDPLUSPLUS=clang++ GCC_OPTIMIZATION_LEVEL=0 GCC_PRECOMPILE_PREFIX_HEADER=YES ASSETCATALOG_COMPILER_OPTIMIZATION=time DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=NO\""
   },
   "dependencies": {
-    "react": "19.2.3",
-    "react-native": "0.87.1",
+    "react": "19.3.0",
+    "react-native": "0.89.0-rc.5",
     "react-native-safe-area-context": "5.9.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
-    "@react-native-community/cli": "20.2.0",
-    "@react-native-community/cli-platform-android": "20.2.0",
-    "@react-native-community/cli-platform-ios": "20.2.0",
-    "@react-native/babel-preset": "0.87.1",
-    "@react-native/eslint-config": "0.87.1",
-    "@react-native/jest-preset": "0.87.1",
-    "@react-native/metro-config": "0.87.1",
-    "@react-native/typescript-config": "0.87.1",
+    "@react-native-community/cli": "21.1.1",
+    "@react-native-community/cli-platform-android": "21.1.1",
+    "@react-native-community/cli-platform-ios": "21.1.1",
+    "@react-native/babel-preset": "0.89.0-rc.5",
+    "@react-native/community-cli-plugin": "0.89.0-rc.5",
+    "@react-native/eslint-config": "0.89.0-rc.5",
+    "@react-native/jest-preset": "0.89.0-rc.5",
+    "@react-native/metro-config": "0.89.0-rc.5",
+    "@react-native/typescript-config": "0.89.0-rc.5",
     "babel-plugin-module-resolver": "^5.0.2"
   },
   "engines": {
