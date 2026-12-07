@@ -1,6 +1,6 @@
 # AGENTS.md
 
-React Native TurboModule library wrapping the YooKassa payment SDKs (Android SDK 8.6.1, iOS SDK 11.0.1). Published to npm as `react-native-yookassa`.
+React Native TurboModule library wrapping the YooKassa payment SDKs (Android SDK 8.6.1, iOS SDK 12.0.2). Published to npm as `react-native-yookassa`.
 
 ## Setup commands
 

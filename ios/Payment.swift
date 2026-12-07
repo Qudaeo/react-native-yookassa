@@ -1,6 +1,5 @@
 import Foundation
 import YooKassaPayments
-import YooKassaPaymentsApi
 
 struct Payment {
     let amount: Double

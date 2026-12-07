@@ -2,14 +2,13 @@ import Foundation
 import React
 
 import YooKassaPayments
-import YooKassaPaymentsApi
 
 
 @objc(YandexPayment)
-class YandexPayment: RCTViewManager, TokenizationModuleOutput {
+class YandexPayment: RCTViewManager {
     var storedResolver: RCTPromiseResolveBlock?
     var storedRejecter: RCTPromiseRejectBlock?
-    var viewController: (UIViewController & TokenizationModuleInput)?
+    var viewController: UIViewController?
 
     @objc
     func show3ds(_ requestUrl: String,
@@ -24,8 +23,21 @@ class YandexPayment: RCTViewManager, TokenizationModuleOutput {
         }
         self.storedResolver = resolve
         self.storedRejecter = reject
-        if let viewController = viewController {
-            viewController.startConfirmationProcess(confirmationUrl: requestUrl, paymentMethodType: stringToPaymentType(paymentType: paymentType))
+        DispatchQueue.main.async {
+            do {
+                try MainActor.assumeIsolated {
+                    try YooKassa.runConfirmation(config: ConfirmationConfig(
+                        confirmationUrl: requestUrl,
+                        paymentMethodType: self.stringToPaymentType(paymentType: paymentType)
+                    ))
+                }
+            } catch {
+                if let rejecter = self.storedRejecter {
+                    rejecter("FAIL", "FAIL_CONFIRMATION", error)
+                }
+                self.storedResolver = nil
+                self.storedRejecter = nil
+            }
         }
     }
 
@@ -76,78 +88,66 @@ class YandexPayment: RCTViewManager, TokenizationModuleOutput {
                 savePaymentMethod: payment.savePaymentMethod,
                 moneyAuthClientId: payment.moneyAuthClientId
             )
-            let inputData: TokenizationFlow = .tokenization(moduleInputData)
-            self.viewController = TokenizationAssembly.makeModule(
-                inputData: inputData,
-                moduleOutput: self
-            )
+            MainActor.assumeIsolated {
+                self.viewController = YooKassa.makeTokenizationController(
+                    config: TokenizationConfig(flow: .tokenization(moduleInputData)),
+                    delegate: self
+                )
 
-            let connectedScenes = UIApplication.shared.connectedScenes
-              .filter { $0.activationState == .foregroundActive }
-              .compactMap { $0 as? UIWindowScene }
+                let connectedScenes = UIApplication.shared.connectedScenes
+                  .filter { $0.activationState == .foregroundActive }
+                  .compactMap { $0 as? UIWindowScene }
 
-            let window = connectedScenes.first?.windows.first {$0.isKeyWindow}
+                let window = connectedScenes.first?.windows.first {$0.isKeyWindow}
 
-            window?.rootViewController?.present(self.viewController!, animated: true, completion: nil)
-        }
-    }
-
-    // TokenizationModuleOutput interface callbacks
-    func didSuccessfullyPassedCardSec(on module: TokenizationModuleInput) {
-        DispatchQueue.main.async {
-            if let resolver = self.storedResolver {
-                resolver("RESULT_OK")
+                window?.rootViewController?.present(self.viewController!, animated: true, completion: nil)
             }
-            self.storedResolver = nil
-            self.storedRejecter = nil
-            self.viewController?.dismiss(animated: true)
         }
     }
+}
 
-    func didFinishConfirmation(paymentMethodType: YooKassaPayments.PaymentMethodType) {
-        DispatchQueue.main.async {
-            if let resolver = self.storedResolver {
-                resolver("RESULT_OK")
-            }
-            self.storedResolver = nil
-            self.storedRejecter = nil
-            self.viewController?.dismiss(animated: true)
-        }
-    }
-
-    func didFailConfirmation(error: YooKassaPayments.YooKassaPaymentsError?) {
-        DispatchQueue.main.async {
-            if let rejecter = self.storedRejecter {
-                rejecter("FAIL", "FAIL_CONFIRMATION", error)
-            }
-            self.storedResolver = nil
-            self.storedRejecter = nil
-            self.viewController?.dismiss(animated: true)
-        }
-    }
-
-    func tokenizationModule(_ module: TokenizationModuleInput,
-                            didTokenize token: YooKassaPayments.Tokens,
-                            paymentMethodType: YooKassaPayments.PaymentMethodType) {
-        if let resolver = self.storedResolver {
-            resolver([
-                token.paymentToken,
-                paymentTypeToString(paymentType: paymentMethodType),
-                ])
-        }
-        self.storedResolver = nil
-        self.storedRejecter = nil
-    }
-
-    func didFinish(on module: TokenizationModuleInput, with error: YooKassaPaymentsError?) {
-        DispatchQueue.main.async {
+// Tokenization output callbacks (YooKassaPayments 12.x delegate API)
+extension YandexPayment: YooKassaDelegate {
+    @MainActor
+    func yooKassa(_ sender: Any, didFinish error: (any Error)?) {
+        if let error = error {
             if let rejecter = self.storedRejecter {
                 rejecter("problems", "", error)
             }
-            self.storedResolver = nil
-            self.storedRejecter = nil
-            self.viewController?.dismiss(animated: true)
+        } else {
+            self.storedResolver?("RESULT_OK")
         }
+        self.storedResolver = nil
+        self.storedRejecter = nil
+        self.viewController?.dismiss(animated: true)
+    }
+
+    @MainActor
+    func yooKassa(_ sender: Any, didFinishConfirmation status: PaymentStatus) {
+        self.storedResolver?("RESULT_OK")
+        self.storedResolver = nil
+        self.storedRejecter = nil
+        self.viewController?.dismiss(animated: true)
+    }
+
+    @MainActor
+    func yooKassa(_ sender: Any, didFailConfirmation error: any Error) {
+        if let rejecter = self.storedRejecter {
+            rejecter("FAIL", "FAIL_CONFIRMATION", error)
+        }
+        self.storedResolver = nil
+        self.storedRejecter = nil
+        self.viewController?.dismiss(animated: true)
+    }
+
+    @MainActor
+    func yooKassa(_ sender: Any, didTokenize token: Tokens, paymentMethodType: PaymentMethodType) {
+        self.storedResolver?([
+            token.paymentToken,
+            paymentTypeToString(paymentType: paymentMethodType),
+            ])
+        self.storedResolver = nil
+        self.storedRejecter = nil
     }
 
     func paymentTypeToString(paymentType: YooKassaPayments.PaymentMethodType) -> String {
@@ -162,7 +162,9 @@ class YandexPayment: RCTViewManager, TokenizationModuleOutput {
               return "BANK_CARD"
         }
     }
+}
 
+extension YandexPayment {
     func stringToPaymentType(paymentType: String) -> YooKassaPayments.PaymentMethodType {
         switch paymentType {
             case "BANK_CARD":
