@@ -158,6 +158,8 @@ extension YandexPayment: YooKassaDelegate {
                 return "YOO_MONEY"
             case .sberbank:
                 return "SBERBANK"
+            case .alfapay:
+                return "ALFA_PAY"
             default:
               return "BANK_CARD"
         }
@@ -173,6 +175,8 @@ extension YandexPayment {
                 return .yooMoney
             case "SBERBANK":
                 return .sberbank
+            case "ALFA_PAY":
+                return .alfapay
             default:
               return .bankCard
         }
@@ -189,6 +193,8 @@ extension YandexPayment {
                 set.insert(.bankCard)
             } else if type == "SBERBANK" {
                 set.insert(.sberbank)
+            } else if type == "ALFA_PAY" {
+                set.insert(.alfapay)
             }
         }
 

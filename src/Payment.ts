@@ -3,7 +3,8 @@ export type PaymentType =
   | 'GOOGLE_PAY'
   | 'BANK_CARD'
   | 'SBERBANK'
-  | 'SBP';
+  | 'SBP'
+  | 'ALFA_PAY';
 export type SavePaymentMethodType = 'ON' | 'OFF' | 'USER_SELECTS';
 export type Currency = 'RUB' | 'USD' | 'EUR' | 'CUSTOM';
 

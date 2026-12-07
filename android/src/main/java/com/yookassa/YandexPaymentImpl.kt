@@ -171,6 +171,7 @@ class YandexPaymentImpl(reactContext: ReactApplicationContext) {
                 PaymentMethodType.YOO_MONEY.name -> set.add(PaymentMethodType.YOO_MONEY)
                 PaymentMethodType.SBP.name -> set.add(PaymentMethodType.SBP)
                 PaymentMethodType.SBERBANK.name -> set.add(PaymentMethodType.SBERBANK)
+                PaymentMethodType.ALFA_PAY.name -> set.add(PaymentMethodType.ALFA_PAY)
                 //PaymentMethodType.GOOGLE_PAY.name, "PAY" -> set.add(PaymentMethodType.GOOGLE_PAY)
             }
         }
@@ -195,6 +196,7 @@ class YandexPaymentImpl(reactContext: ReactApplicationContext) {
       PaymentMethodType.YOO_MONEY.name -> PaymentMethodType.YOO_MONEY
       PaymentMethodType.SBP.name -> PaymentMethodType.SBP
       PaymentMethodType.SBERBANK.name -> PaymentMethodType.SBERBANK
+      PaymentMethodType.ALFA_PAY.name -> PaymentMethodType.ALFA_PAY
       else -> PaymentMethodType.BANK_CARD
     }
   }

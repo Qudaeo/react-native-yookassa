@@ -56,7 +56,8 @@ const App = () => {
     'YOO_MONEY',
     'SBERBANK',
     'GOOGLE_PAY',
-    'SBP'
+    'SBP',
+    'ALFA_PAY',
   ];
 
   return (
