@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   Platform,
+  StatusBar,
   type ViewStyle,
 } from 'react-native';
 
@@ -141,6 +142,7 @@ const App = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0,
   },
   button: {
     padding: 16,
