@@ -1,5 +1,7 @@
 allprojects {
     repositories {
+        // YooKassa SDK 8.5.0+ is published only here (see react-native-yookassa README)
+        maven {url 'https://repo.yoomoney.ru/repository/android-libraries/'}
         maven {url 'https://developer.huawei.com/repo/'}
     }
 }

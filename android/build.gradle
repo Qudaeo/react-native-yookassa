@@ -55,13 +55,15 @@ android {
 
 repositories {
   mavenCentral()
+  // SDK versions 8.5.0+ are published only to the YooMoney repository
+  maven { url 'https://repo.yoomoney.ru/repository/android-libraries/' }
 }
 
 dependencies {
   //noinspection GradleDynamicVersion
   implementation 'com.facebook.react:react-native:+'
   implementation "org.jetbrains.kotlin:kotlin-stdlib:${getExtOrDefault("kotlinVersion")}"
-  implementation 'ru.yoomoney.sdk.kassa.payments:yookassa-android-sdk:8.4.0'
+  implementation 'ru.yoomoney.sdk.kassa.payments:yookassa-android-sdk:8.6.1'
 }
 
 if (isNewArchitectureEnabled()) {

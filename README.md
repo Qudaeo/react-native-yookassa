@@ -1,7 +1,7 @@
 Yookassa Checkout on React Native
 =====
 
-Android library: [8.4.0](https://git.yoomoney.ru/projects/SDK/repos/yookassa-android-sdk/browse)
+Android library: [8.6.1](https://git.yoomoney.ru/projects/SDK/repos/yookassa-android-sdk/browse)
 
 iOS library: [11.0.1](https://git.yoomoney.ru/projects/SDK/repos/yookassa-payments-swift/browse)
 
@@ -103,6 +103,8 @@ minSdkVersion = 24
 6. Add lines in `android/build.gradle`
 allprojects {
     repositories {
+        // YooKassa SDK 8.5.0+ is published only to the YooMoney repository
+        maven {url 'https://repo.yoomoney.ru/repository/android-libraries/'}
         maven {url 'https://developer.huawei.com/repo/'}
     }
 }
